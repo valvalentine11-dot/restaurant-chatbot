@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Restaurant ChatBot</title><link rel="stylesheet" href="/style.css">
+</head><body>
+<main class="app">
+  <header><span class="pot" aria-hidden="true">🍲</span><div><h1>Restaurant ChatBot</h1><p>Order by sending a number</p></div><span class="live">Open now</span></header>
+  <section id="chat" class="chat" aria-live="polite"></section>
+  <div id="pay" class="pay hidden">
+    <div class="paytop"><span id="paySummary"></span></div>
+    <div class="payrow"><input id="email" type="email" placeholder="Email for your receipt" autocomplete="email" aria-label="Email for your receipt"><button id="payBtn" type="button"></button></div>
+    <small>Test mode — use a Paystack test card.</small>
+  </div>
+  <form id="composer"><input id="message" maxlength="40" placeholder="Type a number, e.g. 1" autocomplete="off" inputmode="text" aria-label="Message" required><button>Send</button></form>
+</main>
+<script src="/app.js"></script>
+</body></html>
