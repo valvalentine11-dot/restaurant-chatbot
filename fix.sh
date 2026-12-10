@@ -1,8 +1,4 @@
-#!/usr/bin/env bash
-# Restaurant ChatBot - update/deploy in one step (re-runnable).
-# Keeps your existing .env (Paystack key, URL) and data/store.json; backs up old code first.
-# Usage: sudo bash deploy_restaurant_chatbot.sh
-# Optional non-interactive: PAYSTACK_SECRET_KEY=sk_test_... PUBLIC_URL=http://IP:3005 sudo -E bash deploy_restaurant_chatbot.sh
+
 set -Eeuo pipefail
 
 APP_DIR="/opt/restaurant-chatbot"; SERVICE="restaurant-chatbot"; ENV_FILE="$APP_DIR/.env"
