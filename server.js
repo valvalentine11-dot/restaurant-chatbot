@@ -1,10 +1,5 @@
 'use strict';
-/**
- * Restaurant ChatBot server (no dependencies, Node 18+).
- * - Session per device via HttpOnly cookie; data kept in data/store.json
- * - Chat is a small state machine: main -> menu -> option (-> slot for scheduling)
- * - Paystack: initialize -> redirect -> /payment/callback verifies server-side -> back to chat
- */
+
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const PORT = +process.env.PORT || 3005;
 const DB = path.join(__dirname, 'data', 'store.json');
@@ -12,7 +7,7 @@ const KEY = process.env.PAYSTACK_SECRET_KEY || '';
 const PUBLIC = (process.env.PUBLIC_URL || '').replace(/\/$/, '');
 const OPEN = 10, CLOSE = 22, WAT = 1; // opening hours (24h) in WAT = UTC+1
 
-// ---- Menu (prices in naira). `options` = one required choice per item ----
+
 const protein = {label: 'Choose a protein', choices: [{name: 'No protein', price: 0}, {name: 'Chicken', price: 1500}, {name: 'Beef', price: 1200}, {name: 'Turkey', price: 2000}, {name: 'Fish', price: 1300}]};
 const swallow = {label: 'Choose a swallow', choices: [{name: 'Eba', price: 0}, {name: 'Amala', price: 0}, {name: 'Semo', price: 0}, {name: 'Pounded yam', price: 500}]};
 const menu = [
@@ -28,7 +23,7 @@ const menu = [
   {id: 'fresh-juice', name: 'Fresh Juice', description: 'Seasonal fruit juice', price: 2000, options: {label: 'Choose a flavour', choices: [{name: 'Orange', price: 0}, {name: 'Pineapple', price: 0}, {name: 'Watermelon', price: 0}]}}
 ];
 
-// ---- Storage (JSON file, atomic writes; old data is migrated on load) ----
+
 const now = () => new Date().toISOString();
 function load() {
   let s; try { s = JSON.parse(fs.readFileSync(DB, 'utf8')); } catch { s = {}; }
@@ -42,7 +37,7 @@ function load() {
 let store = load();
 function save() { fs.writeFileSync(DB + '.tmp', JSON.stringify(store, null, 2), {mode: 0o600}); fs.renameSync(DB + '.tmp', DB); }
 
-// ---- Helpers ----
+
 const money = n => '₦' + Number(n).toLocaleString('en-NG');
 const when = iso => new Date(iso).toLocaleString('en-NG', {timeZone: 'Africa/Lagos', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'});
 const code = o => o.code || o.id.slice(0, 8);
@@ -50,7 +45,7 @@ const LABEL = {pending_payment: 'Awaiting payment', paid: 'Paid', cancelled: 'Ca
 const mine = s => store.orders.filter(o => o.sessionId === s.id);
 const pending = s => mine(s).filter(o => o.status === 'pending_payment').pop();
 const payable = s => { const p = pending(s); return p ? {code: code(p), amount: p.amount} : null; };
-function lines(s) { // cart rows -> priced lines
+function lines(s) { 
   return s.cart.map(r => {
     const it = menu.find(m => m.id === r.id); if (!it) return null;
     const c = it.options && it.options.choices.find(c => c.name === r.opt);
@@ -63,7 +58,7 @@ function orderText(s) {
   const l = lines(s); if (!l.length) return 'Your current order is empty.';
   return 'Your current order:\n' + itemsText(l) + `\nTotal: ${money(total(l))}` + (s.scheduleFor ? `\nScheduled for: ${when(s.scheduleFor)}` : '');
 }
-function slots() { // next 8 hourly slots inside opening hours, at least 1h ahead
+function slots() { 
   const out = []; let t = Math.ceil((Date.now() + 36e5) / 36e5) * 36e5;
   while (out.length < 8) { const h = new Date(t + WAT * 36e5).getUTCHours(); if (h >= OPEN && h < CLOSE) out.push(new Date(t).toISOString()); t += 36e5; }
   return out;
@@ -196,7 +191,7 @@ http.createServer(async (req, res) => {
   try {
     if (p === '/healthz') return send(res, 200, {ok: true});
     if (p.startsWith('/api/')) return await api(req, res, p);
-    if (p === '/payment/callback') { // Paystack sends the customer here; verify, then return to chat
+    if (p === '/payment/callback') { 
       try { await confirm(u.searchParams.get('reference') || ''); } catch (e) { console.error('verify failed', e.message); }
       res.writeHead(302, {Location: '/'}); return res.end();
     }
